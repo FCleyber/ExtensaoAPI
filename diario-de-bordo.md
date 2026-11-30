@@ -151,9 +151,9 @@ As entradas anteriores não foram reescritas, conforme orientação do professor
 
 ### Semana de 02/11
 
-**Quem trabalhou e quanto:** Samuel — cerca de 4h; Cleyber — não informado; Diego — não informado
+**Quem trabalhou e quanto:** Samuel — cerca de 4h; Cleyber — não informado; Diego — 2h
 
-**O que foi feito:** Samuel acrescentou ao app uma cópia de reserva do IPCA para quando o Banco Central não responder, o limite de 5 anos no período e a exibição do período na página, com 5 testes novos (31 no total), e publicou a nova versão no Render.
+**O que foi feito:** Samuel acrescentou ao app uma cópia de reserva do IPCA para quando o Banco Central não responder, o limite de 5 anos no período e a exibição do período na página, com 5 testes novos (31 no total), e publicou a nova versão no Render. Diego montou fluxograma explicativo do funcionamento do LLM (Sem commit)
 
 **Contato com o público:** nenhum nesta semana; a visita e o teste com os comerciantes não aconteceram por falta de tempo da equipe.
 
@@ -163,7 +163,7 @@ As entradas anteriores não foram reescritas, conforme orientação do professor
 
 **Quem trabalhou e quanto:** Samuel — cerca de 4h; Cleyber — cerca de 4h; Diego — cerca de 4h (deslocamento e teste com os comerciantes em 13/11)
 
-**O que foi feito:** Em 13/11, a equipe toda visitou os comerciantes para testar a API 2 e entregou os links com marcador próprio ao Raimundo, à loja Tudo Limpo e ao Mercado da Praça. Primeiro uso externo registrado no Render: o Raimundo, alguém do Mercado da Praça e a dona da loja Tudo Limpo fizeram 11 comparações (3 com resultado). Acessos copiados para `evidencias/2026-11-13-acessos-render.txt` e ficha `marco-2.md` preenchida.
+**O que foi feito:** Em 13/11, a equipe toda visitou os comerciantes para testar a API 2 e entregou os links com marcador próprio ao Raimundo, à loja Tudo Limpo e ao Mercado da Praça. Primeiro uso externo registrado no Render: o Raimundo, alguém do Mercado da Praça e a dona da loja Tudo Limpo fizeram 11 comparações (3 com resultado). Acessos copiados para `evidencias/2026-11-13-acessos-render.txt` e ficha `marco-2.md` preenchida. Diego fez o ajuste no llm_clinte para dar continuidade na proposta da integração que faltava com modelos de linguagem (LLMs) 
 
 **Contato com o público:** visita a 3 comerciantes em 13/11; os 3 fizeram comparações. Os que testaram disseram que entenderam o resultado e que a ferramenta pode ser muito útil para ajustar os preços nos meses seguintes. **Obstáculo:** 8 das 11 tentativas deram erro, por escolha de meses que ainda não têm IPCA divulgado.
 

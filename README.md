@@ -136,6 +136,10 @@ python -m unittest discover -s tests -v
 
 Os testes usam dados simulados e não precisam de internet.
 
+## Como a API 2 decide usar o LLM
+
+![Fluxo de funcionamento da API 2 e integração com LLM](fluxo_llm.png)
+
 ## Fonte dos dados e licença
 
 - **Dados:** IPCA (variação percentual mensal), produzido pelo IBGE e disponibilizado pelo Banco Central do Brasil no Sistema Gerenciador de Séries Temporais (SGS), série 433.
@@ -170,3 +174,4 @@ O app é publicado como *Web Service* no Render, a partir deste repositório:
 - O serviço foi criado a partir do repositório público. Depois de cada commit, publique a nova versão em **Manual Deploy → Deploy latest commit**.
 - No plano gratuito o serviço "dorme" quando fica sem uso; a primeira abertura pode levar perto de um minuto.
 - **Endereço público: https://extensaoapi.onrender.com** (publicado em 01/11/2026)
+

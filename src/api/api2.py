@@ -96,15 +96,38 @@ def _template(classificacao, diferenca_pp, variacao, ipca):
 
 
 def explicar(classificacao, diferenca_pp, variacao, ipca, mes_inicial, mes_final):
-    """Usa o módulo do LLM (que já cai no template se o LLM estiver desligado ou falhar).
-    Se o módulo não puder ser importado, usa o template local."""
+    """Solicita o relatório ao módulo LLM e registra erros no log."""
+
     try:
         if LLM_DIR not in sys.path:
             sys.path.append(LLM_DIR)
+
         from llm_cliente import explicar_reajuste
-        return explicar_reajuste(variacao, ipca, classificacao, mes_inicial, mes_final)
-    except Exception:
-        return _template(classificacao, diferenca_pp, variacao, ipca)
+
+        relatorio = explicar_reajuste(
+            variacao,
+            ipca,
+            classificacao,
+            mes_inicial,
+            mes_final
+        )
+
+        if not isinstance(relatorio, str) or not relatorio.strip():
+            raise ValueError("O LLM retornou uma resposta vazia.")
+
+        print("[LLM] Resposta recebida com sucesso.")
+        return relatorio.strip()
+
+    except Exception as erro:
+        print("[LLM] Falha na geração do relatório: %s" % erro)
+        print("[LLM] Utilizando explicação determinística.")
+
+        return _template(
+            classificacao,
+            diferenca_pp,
+            variacao,
+            ipca
+        )
 
 
 def comparar(preco_inicial, mes_inicial, preco_final, mes_final, serie):
@@ -122,6 +145,14 @@ def comparar(preco_inicial, mes_inicial, preco_final, mes_final, serie):
     ipca = round(ipca_bruto, 2)
     diferenca = round(variacao - ipca, 2)
     classificacao = classificar(diferenca)
+    relatorio = explicar(
+            classificacao,
+            diferenca,
+            variacao,
+            ipca,
+            mes_inicial,
+            mes_final
+    )
     return {
         "entrada": {
             "preco_inicial": preco_inicial, "mes_inicial": mes_inicial,
@@ -135,7 +166,8 @@ def comparar(preco_inicial, mes_inicial, preco_final, mes_final, serie):
         "periodo_considerado": {"de": meses[0], "ate": meses[-1]} if meses else None,
         "ultimo_mes_disponivel": ultimo,
         "fonte_dados": api1.fonte_dos_dados(),
-        "explicacao": explicar(classificacao, diferenca, variacao, ipca, mes_inicial, mes_final),
+        "explicacao": relatorio,
+        "relatorio": relatorio,
         "fonte": api1.FONTE,
         "aviso": AVISO,
     }

@@ -1,140 +1,303 @@
 """
-explicação da API 2 — escopo do plano de 04/10 (Campo 3).
+Explicação da API 2 — escopo do plano de 04/10 (Campo 3).
 
 O LLM nunca calcula: a variação de preço e o IPCA acumulado já vêm
 prontos do código (ver regra de cálculo no plano de ação). Esta camada
 só decide COMO dizer isso em linguagem simples.
 
+Funciona local (chaves no .env) e no Render (chaves nas variáveis de
+ambiente do painel). Qualquer falha do LLM cai no template determinístico.
 """
-from __future__ import annotations
 import json
 import os
-import sys
+from pathlib import Path
 
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from pydantic import BaseModel, Field
 
-# O prompt fica na mesma pasta deste módulo (src/llm/reajuste.TXT).
-PROMPT_DIR = os.path.dirname(os.path.abspath(__file__))
-PROMPT_ARQUIVO = "reajuste.TXT"
-MAX_OUTPUT_TOKENS = 500
+RAIZ_PROJETO = Path(__file__).resolve().parents[2]
+
+# .env só existe na máquina local; no Render as variáveis vêm do painel.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(RAIZ_PROJETO / ".env")
+except ImportError:
+    pass
 
 
-def _ler_prompt(nome: str) -> str:
-    with open(os.path.join(PROMPT_DIR, nome), encoding="utf-8") as f:
-        return f.read()
+LLM_ATIVADA = os.getenv(
+    "USAR_LLM_EXPLICACAO", "0"
+).strip().lower() in ("1", "true", "yes", "sim")
+
+ANTHROPIC_API_KEY = (os.getenv("ANTHROPIC_API_KEY") or "").strip()
+GEMINI_API_KEY = (os.getenv("GEMINI_API_KEY") or "").strip()
+
+ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
+TIMEOUT_SEGUNDOS = 15
+
+# Linux (Render) diferencia maiúscula de minúscula; a busca abaixo ignora isso
+# e procura tanto ao lado deste arquivo quanto em prompts/.
+NOMES_PROMPT = ("reajuste.txt", "explicar_reajuste.txt")
+PASTA_ATUAL = Path(__file__).resolve().parent
+PASTAS_PROMPT = (PASTA_ATUAL, PASTA_ATUAL / "prompts")
+
+PROMPT_PADRAO = (
+    "Explique a comparação entre o reajuste e o IPCA "
+    "em uma ou duas frases, usando linguagem simples. "
+    "Não calcule nem altere os números recebidos."
+)
 
 
-def _br(valor: float, casas: int = 1) -> str:
-    """Formata número com vírgula decimal (ex.: 8,0)."""
+class ExplicacaoReajuste(BaseModel):
+    explicacao: str = Field(
+        description=(
+            "Uma ou duas frases, em linguagem simples, explicando "
+            "se o reajuste ficou acima, abaixo ou próximo do IPCA. "
+            "Use exatamente os números fornecidos, sem inventar "
+            "dados ou alterar os valores."
+        )
+    )
+
+
+def _achar_prompt():
+    for pasta in PASTAS_PROMPT:
+        if not pasta.is_dir():
+            continue
+        for arquivo in pasta.iterdir():
+            if arquivo.name.lower() in NOMES_PROMPT:
+                return arquivo
+    return None
+
+
+def _ler_prompt():
+    arquivo = _achar_prompt()
+    if arquivo is None:
+        print("[LLM] Arquivo de prompt não encontrado; usando prompt padrão.")
+        return PROMPT_PADRAO
+    try:
+        texto = arquivo.read_text(encoding="utf-8").strip()
+    except OSError:
+        print("[LLM] Não foi possível ler %s; usando prompt padrão." % arquivo)
+        return PROMPT_PADRAO
+    return texto or PROMPT_PADRAO
+
+
+def _montar_mensagem(variacao, ipca, classificacao,
+                     mes_inicial, mes_final):
+
+    return f"""
+{_ler_prompt()}
+
+RESULTADOS JÁ CALCULADOS PELA API 2:
+
+Variação do preço: {variacao:.2f}%
+IPCA acumulado: {ipca:.2f}%
+Classificação: {classificacao}
+Mês inicial: {mes_inicial}
+Mês final: {mes_final}
+
+Produza somente a explicação textual.
+Não faça novos cálculos.
+Não altere os números.
+"""
+
+
+def _br(valor, casas=2):
     return f"{valor:.{casas}f}".replace(".", ",")
 
 
-def template_determinístico(classificacao: str, diferenca_pp: float,
-                            variacao_preco_pct: float, ipca_acumulado_pct: float) -> str:
-    """Explicação padrão, sem LLM. Sempre disponível, sempre a mesma lógica."""
-    diferenca_abs = _br(abs(round(diferenca_pp, 1)))
-    variacao, ipca = _br(variacao_preco_pct), _br(ipca_acumulado_pct)
+def template_deterministico(
+    classificacao,
+    diferenca_pp,
+    variacao_preco_pct,
+    ipca_acumulado_pct
+):
+    diferenca = _br(abs(diferenca_pp), 2)
+    variacao = _br(variacao_preco_pct)
+    ipca = _br(ipca_acumulado_pct)
+
     if classificacao == "acima":
         return (
             f"O reajuste de {variacao}% ficou acima da inflação "
             f"do período ({ipca}%), uma diferença de "
-            f"{diferenca_abs} pontos percentuais.")
+            f"{diferenca} pontos percentuais."
+        )
+
     if classificacao == "abaixo":
         return (
             f"O reajuste de {variacao}% ficou abaixo da inflação "
             f"do período ({ipca}%), uma diferença de "
-            f"{diferenca_abs} pontos percentuais.")
+            f"{diferenca} pontos percentuais."
+        )
+
     return (
         f"O reajuste de {variacao}% ficou próximo da inflação "
-        f"do período ({ipca}%), com diferença de apenas "
-        f"{diferenca_abs} ponto(s) percentual(is).")
-
-
-def _provedor_disponivel() -> str | None:
-    if os.getenv("ANTHROPIC_API_KEY"):
-        return "anthropic"
-    if os.getenv("GEMINI_API_KEY"):
-        return "gemini"
-    return None
-
-    
-
-
-def _call_anthropic(system: str, user: str):
-    # Imports pesados só aqui: sem LLM, o produto roda sem instalar nada.
-    from schemas import ExplicacaoReajuste
-    import anthropic
-    client = anthropic.Anthropic()
-    tool = {
-        "name": "responder",
-        "description": "Retorna a explicação no formato estruturado exigido.",
-        "input_schema": ExplicacaoReajuste.model_json_schema(),
-    }
-    resp = client.messages.create(
-        model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6"),
-        max_tokens=MAX_OUTPUT_TOKENS,
-        system=system,
-        tools=[tool],
-        tool_choice={"type": "tool", "name": "responder"},
-        messages=[{"role": "user", "content": user}],
+        f"do período ({ipca}%), com diferença de "
+        f"{diferenca} ponto(s) percentual(is)."
     )
-    for block in resp.content:
-        if block.type == "tool_use":
-            return ExplicacaoReajuste.model_validate(block.input)
-    raise RuntimeError("Anthropic não retornou tool_use.")
 
 
-def _call_gemini(system: str, user: str):
-    from schemas import ExplicacaoReajuste
+def _validar_resposta(dados):
+    resposta = ExplicacaoReajuste.model_validate(dados)
+
+    texto = resposta.explicacao.strip()
+
+    if not texto:
+        raise ValueError("A explicação retornada está vazia.")
+
+    return texto
+
+
+def _call_anthropic(mensagem):
+
+    import anthropic
+
+    cliente = anthropic.Anthropic(
+        api_key=ANTHROPIC_API_KEY,
+        timeout=TIMEOUT_SEGUNDOS,
+        max_retries=1
+    )
+
+    resposta = cliente.messages.create(
+        model=ANTHROPIC_MODEL,
+        max_tokens=500,
+        tools=[
+            {
+                "name": "responder",
+                "description": (
+                    "Retorna uma explicação curta e estruturada "
+                    "sobre a comparação do reajuste com o IPCA."
+                ),
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "explicacao": {
+                            "type": "string",
+                            "description": (
+                                "Explicação em uma ou duas frases."
+                            )
+                        }
+                    },
+                    "required": ["explicacao"],
+                    "additionalProperties": False
+                }
+            }
+        ],
+        tool_choice={
+            "type": "tool",
+            "name": "responder"
+        },
+        messages=[
+            {
+                "role": "user",
+                "content": mensagem
+            }
+        ]
+    )
+
+    for bloco in resposta.content:
+        if bloco.type == "tool_use" and bloco.name == "responder":
+            return _validar_resposta(bloco.input)
+
+    raise ValueError("Claude não retornou a estrutura esperada.")
+
+
+def _call_gemini(mensagem):
+
     from google import genai
     from google.genai import types
 
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-    schema = ExplicacaoReajuste.model_json_schema()
-    schema.pop("$defs", None)
-
-    resp = client.models.generate_content(
-        model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
-        contents=user,
-        config=types.GenerateContentConfig(
-            system_instruction=system,
-            temperature=0,
-            response_mime_type="application/json",
-            response_schema=schema,
-            max_output_tokens=MAX_OUTPUT_TOKENS,
-            thinking_config=types.ThinkingConfig(thinking_budget=0),
-        ),
+    cliente = genai.Client(
+        api_key=GEMINI_API_KEY,
+        http_options=types.HttpOptions(timeout=TIMEOUT_SEGUNDOS * 1000)
     )
-    return ExplicacaoReajuste.model_validate(json.loads(resp.text))
+
+    resposta = cliente.models.generate_content(
+        model=GEMINI_MODEL,
+        contents=mensagem,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=ExplicacaoReajuste,
+            max_output_tokens=500,
+            thinking_config=types.ThinkingConfig(
+                thinking_budget=0
+            )
+        )
+    )
+
+    if getattr(resposta, "parsed", None) is not None:
+        dados = resposta.parsed
+
+        if isinstance(dados, BaseModel):
+            dados = dados.model_dump()
+
+        return _validar_resposta(dados)
+
+    if not resposta.text:
+        raise ValueError("Gemini retornou uma resposta vazia.")
+
+    dados = json.loads(resposta.text)
+
+    return _validar_resposta(dados)
 
 
-def explicar_reajuste(variacao_preco_pct: float, ipca_acumulado_pct: float,
-                      classificacao: str, mes_inicial: str, mes_final: str) -> str:
-    """Interface pública usada pela API 2.
+def explicar_reajuste(
+    variacao_preco_pct,
+    ipca_acumulado_pct,
+    classificacao,
+    mes_inicial,
+    mes_final
+):
+    diferenca_pp = round(
+        variacao_preco_pct - ipca_acumulado_pct, 2
+    )
 
-    Todos os números já vêm calculados pelo código (regra do plano,
-    Campo 3). Esta função só decide a frase final — nunca um valor."""
-    diferenca_pp = variacao_preco_pct - ipca_acumulado_pct
-    texto_padrao = template_determinístico(
-        classificacao, diferenca_pp, variacao_preco_pct, ipca_acumulado_pct)
+    def _template():
+        return template_deterministico(
+            classificacao,
+            diferenca_pp,
+            variacao_preco_pct,
+            ipca_acumulado_pct
+        )
 
-    usar_llm = os.getenv("USAR_LLM_EXPLICACAO") == "1"
-    provedor = _provedor_disponivel()
-    if not usar_llm or not provedor:
-        return texto_padrao
+    if not LLM_ATIVADA:
+        print("[LLM] Desativado (USAR_LLM_EXPLICACAO não é 1). Usando template.")
+        return _template()
 
-    user = (
-        f"Período: {mes_inicial} a {mes_final}\n"
-        f"Variação do preço: {variacao_preco_pct:.2f}%\n"
-        f"IPCA acumulado no período: {ipca_acumulado_pct:.2f}%\n"
-        f"Classificação (já decidida pelo código): {classificacao}\n"
-        f"Diferença: {diferenca_pp:.2f} pontos percentuais")
+    if not ANTHROPIC_API_KEY and not GEMINI_API_KEY:
+        print("[LLM] Ativado, mas nenhuma chave de API configurada. Usando template.")
+        return _template()
 
-    try:
-        system = _ler_prompt(PROMPT_ARQUIVO)
-        if provedor == "anthropic":
-            return _call_anthropic(system, user).explicacao
-        return _call_gemini(system, user).explicacao
-    except Exception:
-        # Qualquer falha do LLM cai pro template — a API 2 nunca quebra por isso.
-        return texto_padrao
+    mensagem = _montar_mensagem(
+        variacao_preco_pct,
+        ipca_acumulado_pct,
+        classificacao,
+        mes_inicial,
+        mes_final
+    )
+
+    if ANTHROPIC_API_KEY:
+        try:
+            texto = _call_anthropic(mensagem)
+            print("[LLM] Explicação gerada pelo Claude.")
+            return texto
+        except Exception as erro:
+            print(
+                f"[LLM] Claude falhou: {type(erro).__name__}: {erro}. "
+                "Tentando Gemini."
+            )
+
+    if GEMINI_API_KEY:
+        try:
+            texto = _call_gemini(mensagem)
+            print("[LLM] Explicação gerada pelo Gemini.")
+            return texto
+        except Exception as erro:
+            print(
+                f"[LLM] Gemini falhou: {type(erro).__name__}: {erro}. "
+                "Usando template determinístico."
+            )
+
+    print("[LLM] Nenhum provedor respondeu. Usando template.")
+    return _template()
