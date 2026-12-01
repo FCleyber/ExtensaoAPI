@@ -1,7 +1,7 @@
 {
  "descricao": "Cópia de reserva da série 433 do SGS (IPCA, variação % mensal), usada quando o Banco Central não responde.",
  "fonte": "IPCA, produzido pelo IBGE e disponibilizado pelo Banco Central do Brasil (SGS, série 433)",
- "atualizado_ate": "2026-09",
+ "atualizado_ate": "2026-10",
  "dados": [
   {
    "data": "01/01/1980",
@@ -2246,6 +2246,10 @@
   {
    "data": "01/09/2026",
    "valor": "0.82"
+  },
+  {
+   "data": "01/10/2026",
+   "valor": "0.14"
   }
  ]
 }
