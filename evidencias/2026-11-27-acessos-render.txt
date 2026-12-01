@@ -1,0 +1,76 @@
+# Acessos ao app publicado (https://extensaoapi.onrender.com), copiados dos logs do Render.
+# Visitas de 27/11/2026. Horários em UTC (Fortaleza = UTC-3): 17h25-17h37 (raimundo e tudo-limpo) e 20h38-20h53 (mercado-da-praca).
+# Formato das linhas ACESSO: data-hora,ref,rota,status (200 = resultado mostrado; 400 = entrada inválida).
+# Linhas HEAD e robots.txt são verificações automáticas e robôs; não contam como uso.
+
+2026-11-27T20:25:54.473949107Z ==> Running 'python src/api/api2.py'
+2026-11-27T20:25:56.665795029Z App no ar (escutando em 0.0.0.0:10000). Abra http://127.0.0.1:10000/  (Ctrl+C para parar)
+2026-11-27T20:25:57.617028442Z 127.0.0.1 "GET /favicon.ico HTTP/1.1" 404 -
+2026-11-27T20:25:58.190230952Z 127.0.0.1 "HEAD /?ref=raimundo HTTP/1.1" 200 -
+2026-11-27T20:25:59.00671289Z 127.0.0.1 "GET /?ref=raimundo HTTP/1.1" 200 -
+2026-11-27T20:25:59.006743831Z ACESSO 2026-11-27T20:25:59+00:00,raimundo,/,200
+2026-11-27T20:26:35.928993637Z 127.0.0.1 "GET /comparar?preco_inicial=20&mes_inicial=2022-11&preco_final=10&mes_final=2025-11&ref=raimundo HTTP/1.1" 200 -
+2026-11-27T20:26:35.929069989Z ACESSO 2026-11-27T20:26:35+00:00,raimundo,/comparar,200
+2026-11-27T20:26:42.280151001Z 127.0.0.1 "GET /comparar?preco_inicial=50&mes_inicial=2022-11&preco_final=10&mes_final=2025-11&ref=raimundo HTTP/1.1" 200 -
+2026-11-27T20:26:42.280312285Z ACESSO 2026-11-27T20:26:42+00:00,raimundo,/comparar,200
+2026-11-27T20:26:47.003584589Z 127.0.0.1 "GET /comparar?preco_inicial=21&mes_inicial=2022-11&preco_final=10&mes_final=2025-11&ref=raimundo HTTP/1.1" 200 -
+2026-11-27T20:26:47.00360472Z ACESSO 2026-11-27T20:26:47+00:00,raimundo,/comparar,200
+2026-11-27T20:26:52.589486801Z 127.0.0.1 "GET /comparar?preco_inicial=1000000&mes_inicial=2022-11&preco_final=10&mes_final=2025-11&ref=raimundo HTTP/1.1" 200 -
+2026-11-27T20:26:52.589603244Z ACESSO 2026-11-27T20:26:52+00:00,raimundo,/comparar,200
+2026-11-27T20:30:36.017682333Z 127.0.0.1 "GET /?ref=tudo-limpo HTTP/1.1" 200 -
+2026-11-27T20:30:36.017780915Z ACESSO 2026-11-27T20:30:36+00:00,tudo-limpo,/,200
+2026-11-27T20:30:36.591281984Z 127.0.0.1 "GET /favicon.ico HTTP/1.1" 404 -
+2026-11-27T20:31:06.769188816Z 127.0.0.1 "GET /comparar?preco_inicial=67%2C67&mes_inicial=2026-08&preco_final=69%2C36&mes_final=2026-10&ref=tudo-limpo HTTP/1.1" 200 -
+2026-11-27T20:31:06.769285648Z ACESSO 2026-11-27T20:31:06+00:00,tudo-limpo,/comparar,200
+2026-11-27T20:31:06.986528798Z 127.0.0.1 "GET /comparar?preco_inicial=67%2C67&mes_inicial=2026-08&preco_final=69%2C36&mes_final=2026-10&ref=tudo-limpo HTTP/1.1" 200 -
+2026-11-27T20:31:06.98662637Z ACESSO 2026-11-27T20:31:06+00:00,tudo-limpo,/comparar,200
+2026-11-27T20:33:28.420152678Z 127.0.0.1 "GET /?ref=tudo-limpo HTTP/1.1" 200 -
+2026-11-27T20:33:28.420259951Z ACESSO 2026-11-27T20:33:28+00:00,tudo-limpo,/,200
+2026-11-27T20:33:28.877614273Z 127.0.0.1 "GET /favicon.ico HTTP/1.1" 404 -
+2026-11-27T20:33:30.883713181Z 127.0.0.1 "GET /?ref=tudo-limpo HTTP/1.1" 200 -
+2026-11-27T20:33:30.884238036Z ACESSO 2026-11-27T20:33:30+00:00,tudo-limpo,/,200
+2026-11-27T20:33:59.790666917Z 127.0.0.1 "GET /comparar?preco_inicial=39%2C90&mes_inicial=2026-08&preco_final=59%2C90&mes_final=2026-10&ref=tudo-limpo HTTP/1.1" 200 -
+2026-11-27T20:33:59.790751659Z ACESSO 2026-11-27T20:33:59+00:00,tudo-limpo,/comparar,200
+2026-11-27T20:34:07.946680553Z 127.0.0.1 "GET /?ref=tudo-limpo HTTP/1.1" 200 -
+2026-11-27T20:34:07.946895848Z ACESSO 2026-11-27T20:34:07+00:00,tudo-limpo,/,200
+2026-11-27T20:34:28.896346904Z 127.0.0.1 "GET /comparar?preco_inicial=371%2C16&mes_inicial=2026-09&preco_final=380&mes_final=2026-11&ref=tudo-limpo HTTP/1.1" 400 -
+2026-11-27T20:34:28.896457737Z ACESSO 2026-11-27T20:34:28+00:00,tudo-limpo,/comparar,400
+2026-11-27T20:34:38.927980207Z 127.0.0.1 "GET /comparar?preco_inicial=371%2C16&mes_inicial=2026-09&preco_final=380&mes_final=2026-10&ref=tudo-limpo HTTP/1.1" 200 -
+2026-11-27T20:34:38.928003107Z ACESSO 2026-11-27T20:34:38+00:00,tudo-limpo,/comparar,200
+2026-11-27T20:35:07.837818501Z 127.0.0.1 "GET /comparar?preco_inicial=371%2C16&mes_inicial=2026-09&preco_final=380&mes_final=2026-10&ref=tudo-limpo HTTP/1.1" 200 -
+2026-11-27T20:35:07.837978215Z ACESSO 2026-11-27T20:35:07+00:00,tudo-limpo,/comparar,200
+2026-11-27T20:35:15.854700105Z 127.0.0.1 "GET /robots.txt HTTP/1.1" 404 -
+2026-11-27T20:35:15.930703314Z 127.0.0.1 "GET /robots.txt HTTP/1.1" 404 -
+2026-11-27T20:35:49.512557332Z 127.0.0.1 "GET /comparar?preco_inicial=87%2C75&mes_inicial=2026-09&preco_final=87%2C95&mes_final=2026-10&ref=tudo-limpo HTTP/1.1" 200 -
+2026-11-27T20:35:49.512691935Z ACESSO 2026-11-27T20:35:49+00:00,tudo-limpo,/comparar,200
+2026-11-27T20:36:07.760150292Z 127.0.0.1 "GET /?ref=tudo-limpo HTTP/1.1" 200 -
+2026-11-27T20:36:07.760506401Z ACESSO 2026-11-27T20:36:07+00:00,tudo-limpo,/,200
+2026-11-27T20:36:47.033362223Z 127.0.0.1 "GET /comparar?preco_inicial=90%2C67&mes_inicial=2026-08&preco_final=91%2C90&mes_final=2026-11&ref=tudo-limpo HTTP/1.1" 400 -
+2026-11-27T20:36:47.033388464Z ACESSO 2026-11-27T20:36:47+00:00,tudo-limpo,/comparar,400
+2026-11-27T20:36:53.239407599Z 127.0.0.1 "GET /comparar?preco_inicial=90%2C67&mes_inicial=2026-08&preco_final=91%2C90&mes_final=2026-10&ref=tudo-limpo HTTP/1.1" 200 -
+2026-11-27T20:36:53.23945728Z ACESSO 2026-11-27T20:36:53+00:00,tudo-limpo,/comparar,200
+2026-11-27T20:36:54.351946661Z 127.0.0.1 "GET /?ref=tudo-limpo HTTP/1.1" 200 -
+2026-11-27T20:36:54.352018473Z ACESSO 2026-11-27T20:36:54+00:00,tudo-limpo,/,200
+2026-11-27T20:37:17.290759469Z 127.0.0.1 "GET /comparar?preco_inicial=90%2C35&mes_inicial=2026-09&preco_final=91%2C85&mes_final=2026-10&ref=tudo-limpo HTTP/1.1" 200 -
+2026-11-27T20:37:17.290864482Z ACESSO 2026-11-27T20:37:17+00:00,tudo-limpo,/comparar,200
+2026-11-27T23:38:36.172461682Z ==> Running 'python src/api/api2.py'
+2026-11-27T23:38:38.866325817Z App no ar (escutando em 0.0.0.0:10000). Abra http://127.0.0.1:10000/  (Ctrl+C para parar)
+2026-11-27T23:38:40.351407025Z 127.0.0.1 "HEAD /?ref=mercado-da-praca HTTP/1.1" 200 -
+2026-11-27T23:38:40.742958685Z 127.0.0.1 "GET /?ref=mercado-da-praca HTTP/1.1" 200 -
+2026-11-27T23:38:40.743095808Z ACESSO 2026-11-27T23:38:40+00:00,mercado-da-praca,/,200
+2026-11-27T23:39:35.666359299Z 127.0.0.1 "GET /comparar?preco_inicial=14%2C50&mes_inicial=2026-11&preco_final=15%2C20&mes_final=2026-12&ref=mercado-da-praca HTTP/1.1" 400 -
+2026-11-27T23:39:35.666487602Z ACESSO 2026-11-27T23:39:35+00:00,mercado-da-praca,/comparar,400
+2026-11-27T23:39:52.225108084Z 127.0.0.1 "GET /comparar?preco_inicial=14%2C50&mes_inicial=2026-10&preco_final=15%2C20&mes_final=2026-11&ref=mercado-da-praca HTTP/1.1" 400 -
+2026-11-27T23:39:52.225224787Z ACESSO 2026-11-27T23:39:52+00:00,mercado-da-praca,/comparar,400
+2026-11-27T23:40:47.461616075Z 127.0.0.1 "GET /comparar?preco_inicial=16%2C50&mes_inicial=2026-01&preco_final=12%2C99&mes_final=2026-10&ref=mercado-da-praca HTTP/1.1" 200 -
+2026-11-27T23:40:47.461649056Z ACESSO 2026-11-27T23:40:47+00:00,mercado-da-praca,/comparar,200
+2026-11-27T23:50:21.678490603Z 127.0.0.1 "GET /?ref=mercado-da-praca HTTP/1.1" 200 -
+2026-11-27T23:50:21.678598886Z ACESSO 2026-11-27T23:50:21+00:00,mercado-da-praca,/,200
+2026-11-27T23:51:08.172319708Z 127.0.0.1 "GET /comparar?preco_inicial=25%2C00&mes_inicial=2026-06&preco_final=27%2C12&mes_final=2026-08&ref=mercado-da-praca HTTP/1.1" 200 -
+2026-11-27T23:51:08.172781611Z ACESSO 2026-11-27T23:51:08+00:00,mercado-da-praca,/comparar,200
+2026-11-27T23:52:35.792963166Z 127.0.0.1 "GET /comparar?preco_inicial=30%2C00&mes_inicial=2026-01&preco_final=32%2C00&mes_final=2026-10&ref=mercado-da-praca HTTP/1.1" 200 -
+2026-11-27T23:52:35.793026158Z ACESSO 2026-11-27T23:52:35+00:00,mercado-da-praca,/comparar,200
+2026-11-27T23:53:04.587165727Z 127.0.0.1 "GET /comparar?preco_inicial=10%2C90&mes_inicial=2026-01&preco_final=9%2C50&mes_final=2026-06&ref=mercado-da-praca HTTP/1.1" 200 -
+2026-11-27T23:53:04.587310161Z ACESSO 2026-11-27T23:53:04+00:00,mercado-da-praca,/comparar,200
+2026-11-28T23:19:20.06398712Z ==> Running 'python src/api/api2.py'
+2026-11-28T23:19:22.757173536Z App no ar (escutando em 0.0.0.0:10000). Abra http://127.0.0.1:10000/  (Ctrl+C para parar)
