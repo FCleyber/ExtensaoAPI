@@ -168,3 +168,27 @@ As entradas anteriores não foram reescritas, conforme orientação do professor
 **Contato com o público:** visita a 3 comerciantes em 13/11; os 3 fizeram comparações. Os que testaram disseram que entenderam o resultado e que a ferramenta pode ser muito útil para ajustar os preços nos meses seguintes. **Obstáculo:** 8 das 11 tentativas deram erro, por escolha de meses que ainda não têm IPCA divulgado.
 
 **Próxima semana:** mostrar na página até que mês há dados e limitar a escolha dos meses; perguntar a cada comerciante se entendeu o resultado.
+
+### Semana de 16/11 (registrada com atraso, em 01/12)
+
+**Quem trabalhou e quanto:** Samuel — 0h; Cleyber — a registrar por ele; Diego — a registrar por ele
+
+**O que foi feito:** nenhum commit nem registro de contato no repositório nesta semana.
+
+**Contato com o público:** nenhum registrado.
+
+### Semana de 23/11 (registrada com atraso, em 01/12)
+
+**Quem trabalhou e quanto:** Samuel — cerca de 4h (visita de 27/11, das 17h às 21h, com deslocamento); Cleyber — cerca de 4h na visita de 27/11 (das 17h às 21h; outras horas da semana a registrar por ele); Diego — cerca de 4h (visita de 27/11, das 17h às 21h, com deslocamento)
+
+**O que foi feito:** Diego atualizou a base do IPCA até outubro (26/11). Em 27/11, Samuel, Cleyber e Diego visitaram juntos o Raimundo e o Mercado da Praça, e a loja Tudo Limpo foi contatada por WhatsApp: 20 comparações no app (16 com resultado). Cleyber registrou as respostas e os prints (28/11).
+
+**Contato com o público:** 3 comerciantes; o Mercado da Praça entendeu, mas disse que a ferramenta não seria tão útil para o negócio dele. **Obstáculo:** 4 tentativas ainda com meses sem IPCA divulgado.
+
+### Semana de 30/11
+
+**Quem trabalhou e quanto:** Samuel — 4h; Cleyber — a registrar por ele; Diego — a registrar por ele
+
+**O que foi feito:** Diego continuou a integração com o LLM (30/11). Samuel corrigiu os erros do teste de 13/11 (preço com espaço, aviso do último mês com IPCA, bloqueio de meses sem dado e mensagens claras), com 6 testes novos (37 no total), atualizou a cópia de reserva até out/2026, publicou no Render e subiu os logs de 27/11 em `evidencias/` (01/12), com apoio do Claude (IA), revisado e testado pela equipe.
+
+**Próxima semana:** socialização (04/12) e ficha `marco-3.md` (até 06/12).
