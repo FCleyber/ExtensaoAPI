@@ -117,6 +117,27 @@ class TestCalculo(unittest.TestCase):
             api2.comparar(100, "2026-01", 105, "2026-05", SERIE)
 
 
+class TestEntradaAmigavel(unittest.TestCase):
+    """Erros encontrados no teste com os comerciantes em 13/11."""
+
+    def test_preco_digitado_de_varios_jeitos(self):
+        self.assertEqual(api2.normalizar_preco("23, 63"), "23.63")   # com espaço (caso real de 13/11)
+        self.assertEqual(api2.normalizar_preco("R$ 10,00"), "10.00")
+        self.assertEqual(api2.normalizar_preco("1.000,50"), "1000.50")
+        self.assertEqual(api2.normalizar_preco("10.80"), "10.80")
+
+    def test_mes_sem_ipca_explica_ate_quando_ha_dado(self):
+        with self.assertRaises(api2.ErroEntrada) as ctx:
+            api2.comparar(100, "2026-01", 105, "2026-05", SERIE)
+        self.assertIn("mai/2026", str(ctx.exception))
+        self.assertIn("abr/2026", str(ctx.exception))
+
+    def test_mes_final_antes_do_inicial_mensagem_clara(self):
+        with self.assertRaises(api2.ErroEntrada) as ctx:
+            api2.comparar(100, "2026-03", 105, "2026-02", SERIE)
+        self.assertIn("depois do mês inicial", str(ctx.exception))
+
+
 class TestReserva(unittest.TestCase):
     """Plano B: se o Banco Central não responder, usa a cópia salva em dados/."""
 
@@ -191,6 +212,24 @@ class TestServidor(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(d["classificacao"], "acima")
         self.assertEqual(d["ipca_acumulado_pct"], 3.02)
+
+    def test_preco_com_espaco_funciona(self):
+        url = self.base + "/comparar?preco_inicial=23%2C+63&mes_inicial=2026-01&preco_final=25&mes_final=2026-03"
+        status, _, corpo = _get(url)
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(corpo)["entrada"]["preco_inicial"], 23.63)
+
+    def test_info_mostra_ate_quando_ha_ipca(self):
+        status, _, corpo = _get(self.base + "/info")
+        d = json.loads(corpo)
+        self.assertEqual(status, 200)
+        self.assertEqual(d["primeiro_mes_disponivel"], "2026-01")
+        self.assertEqual(d["ultimo_mes_disponivel"], "2026-04")
+
+    def test_pagina_tem_aviso_de_ultimo_mes(self):
+        _, _, corpo = _get(self.base + "/")
+        self.assertIn('id="info"', corpo)
+        self.assertIn("fetch('/info')", corpo)
 
     def test_entrada_invalida_retorna_400(self):
         casos = [
