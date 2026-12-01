@@ -34,13 +34,31 @@ class ErroEntrada(ValueError):
     """Entrada inválida do usuário (vira HTTP 400)."""
 
 
+NOMES_MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+
+
+def mes_nome(mes):
+    """'2026-11' -> 'nov/2026'."""
+    ano, m = mes.split("-")
+    return "%s/%s" % (NOMES_MES[int(m) - 1], ano)
+
+
+def normalizar_preco(texto):
+    """Aceita o jeito como as pessoas digitam: '23, 63', 'R$ 10,00', '1.000,50', '10.80'."""
+    t = texto.replace("R$", "").replace("r$", "")
+    t = "".join(t.split())  # tira todos os espaços
+    if "," in t:
+        t = t.replace(".", "").replace(",", ".")  # vírgula é o decimal; ponto é milhar
+    return t
+
+
 def _numero(texto, nome):
     if texto is None or not texto.strip():
-        raise ErroEntrada("Informe '%s'." % nome)
+        raise ErroEntrada("Informe o preço (%s)." % nome.replace("_", " "))
     try:
-        valor = float(texto.strip().replace(",", "."))
+        valor = float(normalizar_preco(texto))
     except ValueError:
-        raise ErroEntrada("'%s' deve ser um número (ex.: 10,80)." % nome)
+        raise ErroEntrada("Digite o preço só com números, por exemplo 10,80.")
     if not math.isfinite(valor) or valor <= 0:
         raise ErroEntrada("'%s' deve ser um número maior que zero." % nome)
     return valor
@@ -133,13 +151,16 @@ def explicar(classificacao, diferenca_pp, variacao, ipca, mes_inicial, mes_final
 def comparar(preco_inicial, mes_inicial, preco_final, mes_final, serie):
     """Regra de cálculo do plano de ação (Campo 3). Levanta ErroEntrada se inválido."""
     if mes_final <= mes_inicial:
-        raise ErroEntrada("'mes_final' deve ser posterior a 'mes_inicial'.")
+        raise ErroEntrada("O mês final precisa ser depois do mês inicial.")
     if meses_entre(mes_inicial, mes_final) > LIMITE_MESES:
         raise ErroEntrada("O período máximo é de 5 anos (60 meses). Escolha meses mais próximos.")
     primeiro, ultimo = serie[0]["mes"], serie[-1]["mes"]
-    if mes_inicial < primeiro or mes_final > ultimo:
+    if mes_final > ultimo:
         raise ErroEntrada(
-            "Os meses devem estar entre %s e %s (período com dados do IPCA)." % (primeiro, ultimo))
+            "Ainda não há inflação (IPCA) divulgada para %s. Escolha um mês final até %s."
+            % (mes_nome(mes_final), mes_nome(ultimo)))
+    if mes_inicial < primeiro:
+        raise ErroEntrada("Os dados do IPCA começam em %s." % mes_nome(primeiro))
     variacao = round((preco_final / preco_inicial - 1) * 100, 2)
     ipca_bruto, meses = acumular_ipca(serie, mes_inicial, mes_final)
     ipca = round(ipca_bruto, 2)
@@ -181,6 +202,7 @@ AJUDA = {
         "GET /comparar?preco_inicial=10&mes_inicial=2026-01&preco_final=10,80&mes_final=2026-08":
             "compara o reajuste com o IPCA acumulado do mês seguinte ao inicial até o final, inclusive (período máximo de 5 anos)",
         "GET /ipca": "API 1: série do IPCA (aceita inicio e fim, AAAA-MM)",
+        "GET /info": "primeiro e último mês com IPCA disponível",
         "GET /ajuda": "esta ajuda",
     },
     "dica": "Qualquer rota aceita ?ref=nome para registrar quem acessou.",
@@ -226,6 +248,7 @@ PAGINA = r"""<!doctype html>
     <input id="pf" inputmode="decimal" placeholder="ex.: 10,80" required>
     <label for="mf">Mês final</label>
     <input id="mf" type="month" placeholder="AAAA-MM" required>
+    <p id="info" class="sub"></p>
     <button type="submit">Comparar</button>
   </form>
   <section id="r" aria-live="polite"></section>
@@ -240,6 +263,21 @@ PAGINA = r"""<!doctype html>
   function br(n) { return Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 2 }); }
   var NOMES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   function mes(m) { var p = String(m).split('-'); return NOMES[Number(p[1]) - 1] + '/' + p[0]; }
+  // Busca até que mês há IPCA: limita a escolha e sugere "do começo do ano até o último mês".
+  fetch('/info').then(function (resp) { return resp.json(); }).then(function (i) {
+    if (!i.ultimo_mes_disponivel) { return; }
+    ['mi', 'mf'].forEach(function (id) {
+      var el = document.getElementById(id);
+      el.min = i.primeiro_mes_disponivel;
+      el.max = i.ultimo_mes_disponivel;
+    });
+    var ano = i.ultimo_mes_disponivel.split('-')[0];
+    if (!v('mi')) { document.getElementById('mi').value = ano + '-01'; }
+    if (!v('mf')) { document.getElementById('mf').value = i.ultimo_mes_disponivel; }
+    document.getElementById('info').textContent = 'Inflação (IPCA) divulgada até ' +
+      mes(i.ultimo_mes_disponivel) + '. O mês atual ainda não tem IPCA divulgado.';
+  }).catch(function () {});
+
   document.getElementById('f').addEventListener('submit', function (e) {
     e.preventDefault();
     var q = new URLSearchParams({
@@ -323,6 +361,17 @@ class Handler(api1.Handler):
             return self._json(500, {"erro": "Erro inesperado. Tente novamente."}, ref, rota)
         return self._json(200, resultado, ref, rota)
 
+    def _info(self, ref, rota):
+        try:
+            serie = api1.obter_dados()
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+            return self._json(502, {"erro": "Não foi possível consultar o SGS do Banco Central agora."}, ref, rota)
+        return self._json(200, {
+            "primeiro_mes_disponivel": serie[0]["mes"],
+            "ultimo_mes_disponivel": serie[-1]["mes"],
+            "fonte_dados": api1.fonte_dos_dados(),
+        }, ref, rota)
+
     def do_HEAD(self):
         """Responde a verificações (ex.: do Render) sem corpo. Só / e /ajuda."""
         rota = urlparse(self.path).path
@@ -353,6 +402,8 @@ class Handler(api1.Handler):
             return self._json(200, AJUDA, ref, rota)
         if rota == "/comparar":
             return self._comparar(params, ref, rota)
+        if rota == "/info":
+            return self._info(ref, rota)
         return super().do_GET()  # /ipca (API 1) e 404
 
 
